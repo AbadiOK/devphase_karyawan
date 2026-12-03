@@ -67,17 +67,39 @@
       <div id="dIsi"></div>
     </section>
 
-    <!-- 2. ABSENSI -->
-    <section id="v-absensi" class="d-none">
-      <div id="panelCheckin" data-role="User" class="panel mb-3 d-print-none">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <strong>Absensi Hari Ini</strong>
-          <input type="time" id="simJam" class="form-control form-control-sm w-auto" title="Jam simulasi">
-          <button id="btnIn" class="btn btn-sm btn-success">Check-In</button>
-          <button id="btnOut" class="btn btn-sm btn-outline-danger">Check-Out</button>
-          <span id="ciInfo" class="small text-muted"></span>
+    <!-- 2. ABSENSI KARYAWAN (FOTO CHECK-IN / CHECK-OUT) -->
+    <section id="v-checkin" class="d-none">
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="panel text-center">
+            <h6 class="fw-bold mb-2">Kamera Verifikasi Kehadiran</h6>
+            <div class="position-relative bg-dark rounded overflow-hidden mb-3" style="aspect-ratio:4/3">
+              <video id="vidKamera" autoplay playsinline class="w-100 h-100 object-fit-cover"></video>
+              <div id="kamStatus" class="position-absolute top-50 start-50 translate-middle text-white small bg-dark bg-opacity-75 px-3 py-2 rounded">
+                Kamera belum aktif
+              </div>
+            </div>
+            <canvas id="kanvasFoto" class="d-none"></canvas>
+            <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap mb-2">
+              <input type="time" id="simJam" class="form-control form-control-sm w-auto" title="Jam simulasi">
+              <button id="btnIn" class="btn btn-success">Foto & Check-In</button>
+              <button id="btnOut" class="btn btn-danger">Foto & Check-Out</button>
+            </div>
+            <div id="kamErr" class="text-danger small"></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="panel h-100">
+            <h6 class="fw-bold mb-3">Status Kehadiran Hari Ini (<span id="tglHariIni"></span>)</h6>
+            <div id="ciInfo" class="mb-3"></div>
+            <div class="row g-2" id="ciPreviewFoto"></div>
+          </div>
         </div>
       </div>
+    </section>
+    
+    <!-- 3. HISTORY / DATA ABSENSI -->
+    <section id="v-absensi" class="d-none">
       <div class="panel">
         <div class="d-flex gap-2 mb-3 flex-wrap d-print-none">
           <input id="aCari" data-role="Manager Admin" class="form-control w-auto" placeholder="Cari nama...">
@@ -90,7 +112,7 @@
       </div>
     </section>
 
-    <!-- 3. PENGAJUAN -->
+    <!-- 4. PENGAJUAN -->
     <section id="v-pengajuan" class="d-none">
       <div class="panel">
         <div class="d-flex gap-2 mb-3 flex-wrap d-print-none">
@@ -101,7 +123,7 @@
       </div>
     </section>
 
-    <!-- 4. APPROVAL -->
+    <!-- 5. APPROVAL -->
     <section id="v-approval" class="d-none">
       <div class="panel">
         <div class="d-flex gap-2 mb-3 flex-wrap d-print-none">
@@ -111,7 +133,7 @@
       </div>
     </section>
 
-    <!-- 5. REPORT -->
+    <!-- 6. REPORT -->
     <section id="v-report" class="d-none">
       <div class="panel">
         <div class="d-flex gap-2 mb-3 flex-wrap d-print-none"><select id="rDivisi" data-role="Admin" class="form-select w-auto"></select></div>
@@ -119,7 +141,7 @@
       </div>
     </section>
 
-    <!-- 6. MASTER DATA -->
+    <!-- 7. MASTER DATA -->
     <section id="v-master" class="d-none">
       <div class="panel">
         <div class="d-flex gap-2 mb-3 flex-wrap d-print-none">
@@ -192,6 +214,12 @@
   <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Batal</button><button id="pSimpan" class="btn btn-primary">Kirim</button></div>
 </div></div></div>
 
+<!-- Lihat Bukti Foto -->
+<div class="modal fade" id="mFoto" tabindex="-1"><div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h6 class="modal-title" id="mfJudul">Bukti Foto</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body text-center p-2"><img id="mfImg" class="w-100 rounded" alt="Foto Absensi"></div>
+</div></div></div>
+  
 <div id="toast" class="toast-box d-print-none"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
