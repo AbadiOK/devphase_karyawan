@@ -1,0 +1,79 @@
+[
+  {
+    "id": 1,
+    "kid": 1,
+    "jenis": "Cuti",
+    "mulai": "2026-11-17",
+    "selesai": "2026-11-17",
+    "hari": 1,
+    "alasan": "Urusan keluarga",
+    "status": "Approved",
+    "oleh": "Rizky Maulana"
+  },
+  {
+    "id": 2,
+    "kid": 7,
+    "jenis": "Sakit",
+    "mulai": "2026-11-18",
+    "selesai": "2026-11-19",
+    "hari": 2,
+    "alasan": "Demam, ada surat dokter",
+    "status": "Approved",
+    "oleh": "Rizky Maulana"
+  },
+  {
+    "id": 3,
+    "kid": 8,
+    "jenis": "Izin",
+    "mulai": "2026-11-25",
+    "selesai": "2026-11-25",
+    "hari": 1,
+    "alasan": "Mengurus dokumen",
+    "status": "Approved",
+    "oleh": "Siti Rahma"
+  },
+  {
+    "id": 4,
+    "kid": 9,
+    "jenis": "Cuti",
+    "mulai": "2026-11-26",
+    "selesai": "2026-11-27",
+    "hari": 2,
+    "alasan": "Liburan keluarga",
+    "status": "Pending",
+    "oleh": ""
+  },
+  {
+    "id": 5,
+    "kid": 6,
+    "jenis": "Sakit",
+    "mulai": "2026-11-20",
+    "selesai": "2026-11-20",
+    "hari": 1,
+    "alasan": "Kurang enak badan",
+    "status": "Rejected",
+    "oleh": "Rina Sari"
+  },
+  {
+    "id": 6,
+    "kid": 5,
+    "jenis": "Cuti",
+    "mulai": "2026-12-01",
+    "selesai": "2026-12-02",
+    "hari": 2,
+    "alasan": "Acara keluarga",
+    "status": "Pending",
+    "oleh": ""
+  },
+  {
+    "id": 7,
+    "kid": 3,
+    "jenis": "Izin",
+    "mulai": "2026-11-20",
+    "selesai": "2026-11-20",
+    "hari": 1,
+    "alasan": "Input langsung oleh HR",
+    "status": "Approved",
+    "oleh": "Siti Rahma"
+  }
+]
