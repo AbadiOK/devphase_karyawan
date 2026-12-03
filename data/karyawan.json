@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "nama": "Andi Pratama",
+    "divisi": "IT",
+    "jabatan": "Developer",
+    "email": "andi@perusahaan.id",
+    "role": "User",
+    "kuota": 11,
+    "password": "123456"
+  },
+  {
+    "id": 2,
+    "nama": "Siti Rahma",
+    "divisi": "HRD",
+    "jabatan": "HR Manager",
+    "email": "siti@perusahaan.id",
+    "role": "Admin",
+    "kuota": 12,
+    "password": "123456"
+  },
+  {
+    "id": 3,
+    "nama": "Budi Santoso",
+    "divisi": "Keuangan",
+    "jabatan": "Kepala Divisi Keuangan",
+    "email": "budi@perusahaan.id",
+    "role": "Manager",
+    "kuota": 12,
+    "password": "123456"
+  },
+  {
+    "id": 4,
+    "nama": "Dewi Lestari",
+    "divisi": "Marketing",
+    "jabatan": "Kepala Divisi Marketing",
+    "email": "dewi@perusahaan.id",
+    "role": "Manager",
+    "kuota": 12,
+    "password": "123456"
+  },
+  {
+    "id": 5,
+    "nama": "Rizky Maulana",
+    "divisi": "IT",
+    "jabatan": "Kepala Divisi IT",
+    "email": "rizky@perusahaan.id",
+    "role": "Manager",
+    "kuota": 12,
+    "password": "123456"
+  },
+  {
+    "id": 6,
+    "nama": "Maya Putri",
+    "divisi": "Operasional",
+    "jabatan": "Staff Operasional",
+    "email": "maya@perusahaan.id",
+    "role": "User",
+    "kuota": 12,
+    "password": "123456"
+  },
+  {
+    "id": 7,
+    "nama": "Fajar Nugroho",
+    "divisi": "IT",
+    "jabatan": "Developer",
+    "email": "fajar@perusahaan.id",
+    "role": "User",
+    "kuota": 12,
+    "password": "123456"
+  },
+  {
+    "id": 8,
+    "nama": "Lina Marlina",
+    "divisi": "Keuangan",
+    "jabatan": "Akuntan",
+    "email": "lina@perusahaan.id",
+    "role": "User",
+    "kuota": 12,
+    "password": "123456"
+  },
+  {
+    "id": 9,
+    "nama": "Tono Wijaya",
+    "divisi": "Marketing",
+    "jabatan": "Marketing Exec",
+    "email": "tono@perusahaan.id",
+    "role": "User",
+    "kuota": 12,
+    "password": "123456"
+  },
+  {
+    "id": 10,
+    "nama": "Rina Sari",
+    "divisi": "Operasional",
+    "jabatan": "Kepala Divisi Operasional",
+    "email": "rina@perusahaan.id",
+    "role": "Manager",
+    "kuota": 12,
+    "password": "123456"
+  }
+]
