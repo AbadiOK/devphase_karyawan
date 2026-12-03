@@ -20,6 +20,7 @@ function notif(t, bahaya) {
 }
 function labelSimpan() {
   const aman = modeServer || store.ok(), el = $("#sumber");
+  if (!el) return;
   el.textContent = infoMuat + " | " + (modeServer ? "Simpan: file JSON (server)" : aman ? "Simpan: localStorage browser" : "PERINGATAN: penyimpanan browser diblokir, perubahan hilang saat refresh");
   el.className = "badge border " + (aman ? "text-bg-light" : "text-bg-danger");
 }
