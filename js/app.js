@@ -553,10 +553,5 @@ $("#btnExcel").onclick = () => {
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, MENU[aktif].j.slice(0, 31));
   XLSX.writeFile(wb, namaFile(judul) + ".xlsx");
 };
-$("#btnReset").onclick = async () => {
-  if (me.role !== "Admin" || !confirm("Semua perubahan akan dikembalikan ke data awal. Lanjutkan?")) return;
-  if (modeServer) { try { await fetch("api/reset", { method: "POST" }); } catch (e) {} }
-  muat(true);
-};
 
 muat();
