@@ -1,57 +1,140 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg-canvas: #f8fafc;
+  --bg-canvas: #f4f7fb;
   --bg-surface: #ffffff;
   --bg-muted: #f1f5f9;
-  --border-wire: #1e293b;      /* Garis tegas khas wireframe modern */
+  --border-wire: #0f172a;       /* Hitam pekat modern untuk garis tegas */
   --border-subtle: #cbd5e1;
+  --primary: #2563eb;           /* Biru elektrik sebagai aksen utama */
+  --primary-soft: #eff6ff;
   --text-main: #0f172a;
   --text-muted: #475569;
-  --shadow-wire: 3px 3px 0px #1e293b;
+
+  --shadow-wire: 4px 4px 0px #0f172a;
+  --shadow-accent: 4px 4px 0px #2563eb;
+  --radius-xl: 18px;
   --radius-lg: 14px;
   --radius-md: 10px;
 }
 
 * {
   box-sizing: border-box;
-  font-family: 'Inter', system-ui, "Segoe UI", sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, "Segoe UI", sans-serif;
 }
 
 body {
-  background: var(--bg-canvas);
+  background-color: var(--bg-canvas);
+  /* Pola titik-titik halus agar background tidak polos membosankan */
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 20px 20px;
   color: var(--text-main);
   margin: 0;
   padding: 0;
   min-height: 100vh;
 }
 
-/* ================= LOGIN SCREEN ================= */
+/* ================= HALAMAN LOGIN & LOGIN DEMO ================= */
 #login {
-  background: radial-gradient(circle at top right, #e2e8f0, #f8fafc);
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: 1.5rem;
+  background-color: #eef2ff;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.14) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.12) 0px, transparent 50%),
+    radial-gradient(#94a3b8 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
 }
 
+/* Kartu Form Login */
 #login .panel,
-#login .card {
-  border: 1.5px solid var(--border-wire);
+#login .card,
+#login > div {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-wire);
+  border-radius: var(--radius-xl);
+  box-shadow: 6px 6px 0px var(--border-wire);
+  padding: 2rem 1.75rem;
+  width: 100%;
+  max-width: 420px;
+  animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#login h1, #login h2, #login h3, #login h4 {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text-main);
+}
+
+/* Tombol Login Utama */
+#login button[type="submit"],
+#login .btn-primary {
+  width: 100%;
+  background: var(--border-wire) !important;
+  color: #ffffff !important;
+  border: 2px solid var(--border-wire) !important;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+#login button[type="submit"]:hover,
+#login .btn-primary:hover {
+  background: var(--primary) !important;
+  border-color: var(--border-wire) !important;
+  transform: translate(-2px, -2px);
   box-shadow: var(--shadow-wire);
-  border-radius: var(--radius-lg);
+}
+
+/* Styling Khusus Tombol Login Demo (Admin HR / Karyawan) */
+#login .btn-outline-primary,
+#login .btn-outline-secondary,
+#login .btn-outline-dark,
+#login .btn-demo,
+#login button[type="button"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1.5px dashed var(--primary);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+#login .btn-outline-primary:hover,
+#login .btn-outline-secondary:hover,
+#login .btn-outline-dark:hover,
+#login .btn-demo:hover,
+#login button[type="button"]:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-style: solid;
+  border-color: var(--border-wire);
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0px var(--border-wire);
 }
 
 /* ================= SIDEBAR NAVIGASI (DESKTOP) ================= */
 .sidebar {
-  width: 245px;
+  width: 250px;
   background: var(--bg-surface);
-  border-right: 1.5px solid var(--border-wire);
-  padding: 1.25rem 0.85rem;
+  border-right: 2px solid var(--border-wire);
+  padding: 1.35rem 0.95rem;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
   min-height: 100vh;
   transition: all 0.25s ease;
 }
@@ -61,39 +144,39 @@ body {
   border: 1.5px solid transparent;
   background: none;
   text-align: left;
-  padding: 0.7rem 0.9rem;
+  padding: 0.72rem 0.95rem;
   border-radius: var(--radius-md);
-  color: var(--text-main);
+  color: var(--text-muted);
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
   transition: all 0.18s ease;
 }
 
 .nav-btn:hover {
   background: var(--bg-muted);
-  border-color: var(--border-subtle);
+  color: var(--text-main);
   transform: translateX(3px);
 }
 
 .nav-btn.active {
-  background: #e2e8f0;
-  color: var(--text-main);
-  font-weight: 700;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 800;
   border: 1.5px solid var(--border-wire);
-  box-shadow: 2px 2px 0px var(--border-wire);
+  box-shadow: 3px 3px 0px var(--border-wire);
 }
 
-/* ================= PANEL & KARTU KPI (WIREFRAME STYLE) ================= */
+/* ================= PANEL & KARTU KPI ================= */
 .panel {
   background: var(--bg-surface);
   border: 1.5px solid var(--border-wire);
   border-radius: var(--radius-lg);
   padding: 1.35rem;
-  box-shadow: 2px 2px 0px rgba(30, 41, 59, 0.12);
+  box-shadow: 3px 3px 0px rgba(15, 23, 42, 0.1);
   margin-bottom: 1.25rem;
 }
 
@@ -104,118 +187,120 @@ body {
   padding: 1.15rem 1rem;
   text-align: center;
   box-shadow: var(--shadow-wire);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
 }
 
 .kartu:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0px var(--border-wire);
+  transform: translate(-3px, -3px);
+  box-shadow: var(--shadow-accent);
+  border-color: var(--border-wire);
 }
 
 .kartu .angka {
-  font-size: 2.1rem;
+  font-size: 2.15rem;
   font-weight: 800;
   line-height: 1.15;
   margin-top: 0.35rem;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.6px;
 }
 
-/* Warna Status Tetap Terjaga */
+/* Warna Indikator Cerah & Kontras */
 .biru { color: #2563eb; }
 .merah { color: #dc2626; }
 .hijau { color: #16a34a; }
 .kuning { color: #d97706; }
 
-/* ================= GRAFIK BATANG (BAR CHART WIREFRAME) ================= */
+/* ================= GRAFIK BATANG (BAR CHART) ================= */
 .chart-wrap {
-  padding-bottom: 1.8rem;
+  padding-bottom: 1.85rem;
   overflow-x: auto;
 }
 
 .chart {
   display: flex;
   align-items: flex-end;
-  gap: 0.85rem;
-  height: 190px;
-  padding: 1.75rem 0.5rem 0;
-  border-bottom: 1.5px solid var(--border-wire);
+  gap: 0.9rem;
+  height: 195px;
+  padding: 1.85rem 0.5rem 0;
+  border-bottom: 2px solid var(--border-wire);
   min-width: 280px;
 }
 
 .bar {
   flex: 1;
-  background: #e2e8f0;
+  background: linear-gradient(180deg, #93c5fd 0%, #dbeafe 100%);
   border: 1.5px solid var(--border-wire);
   border-bottom: none;
-  border-radius: 6px 6px 0 0;
+  border-radius: 8px 8px 0 0;
   position: relative;
-  min-height: 4px;
-  transition: all 0.2s ease;
+  min-height: 6px;
+  transition: all 0.22s ease;
+  cursor: pointer;
 }
 
 .bar:hover {
-  background: #93c5fd;
-  transform: scaleY(1.03);
+  background: linear-gradient(180deg, #2563eb 0%, #60a5fa 100%);
+  transform: scaleY(1.04);
   transform-origin: bottom;
 }
 
 .bar span {
   position: absolute;
-  top: -1.45rem;
+  top: -1.55rem;
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 800;
   color: var(--text-main);
 }
 
 .bar small {
   position: absolute;
-  bottom: -1.5rem;
+  bottom: -1.55rem;
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 700;
   color: var(--text-muted);
 }
 
-/* ================= TABEL RESPONSIF & RAPI ================= */
+/* ================= TABEL RESPONSIF MODERN ================= */
 .table-responsive {
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border: 1.5px solid var(--border-wire);
   border-radius: var(--radius-md);
+  background: var(--bg-surface);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 0 !important;
-  min-width: 600px;
+  min-width: 620px;
 }
 
 thead th {
-  background: var(--bg-muted);
+  background: #f1f5f9;
   color: var(--text-main);
-  font-weight: 700;
-  font-size: 0.82rem;
+  font-weight: 800;
+  font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
-  padding: 0.85rem 1rem;
+  letter-spacing: 0.5px;
+  padding: 0.9rem 1rem;
   border-bottom: 1.5px solid var(--border-wire);
   white-space: nowrap;
 }
 
 tbody td {
-  padding: 0.8rem 1rem;
+  padding: 0.85rem 1rem;
   font-size: 0.88rem;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid #e2e8f0;
   vertical-align: middle;
 }
 
@@ -224,33 +309,43 @@ tbody tr:last-child td {
 }
 
 tbody tr:hover {
-  background-color: #f1f5f9;
+  background-color: var(--primary-soft);
 }
 
-/* ================= FORM, INPUT & TOMBOL ================= */
+/* Badge Status di Tabel */
+.badge {
+  padding: 0.35em 0.65em;
+  border-radius: 6px;
+  font-weight: 700;
+  border: 1px solid var(--border-wire);
+}
+
+/* ================= INPUT & TOMBOL UMUM ================= */
 input, select, textarea, .form-control, .form-select {
   border: 1.5px solid var(--border-wire) !important;
   border-radius: var(--radius-md) !important;
-  padding: 0.55rem 0.85rem;
+  padding: 0.6rem 0.85rem;
   font-size: 0.9rem;
-  background-color: #fff;
+  background-color: #ffffff;
+  transition: all 0.15s ease;
 }
 
 input:focus, select:focus, textarea:focus {
   outline: none;
-  box-shadow: 3px 3px 0px var(--border-wire) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 3px 3px 0px var(--primary) !important;
 }
 
 .btn {
   border-radius: var(--radius-md);
-  font-weight: 600;
+  font-weight: 700;
   border: 1.5px solid var(--border-wire);
   transition: all 0.15s ease;
 }
 
 .btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 2px 2px 0px var(--border-wire);
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 3px 3px 0px var(--border-wire);
 }
 
 /* ================= TOAST NOTIFICATION ================= */
@@ -261,7 +356,7 @@ input:focus, select:focus, textarea:focus {
   z-index: 2000;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.55rem;
   max-width: 340px;
 }
 
@@ -269,10 +364,10 @@ input:focus, select:focus, textarea:focus {
   background: #16a34a;
   color: #fff;
   border: 1.5px solid var(--border-wire);
-  padding: 0.7rem 1rem;
+  padding: 0.75rem 1rem;
   border-radius: var(--radius-md);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.86rem;
+  font-weight: 700;
   box-shadow: var(--shadow-wire);
 }
 
@@ -280,37 +375,12 @@ input:focus, select:focus, textarea:focus {
   background: #dc2626;
 }
 
-/* ================= KOMPONEN KAMERA / FACE GUIDE (OPSIONAL) ================= */
-.camera-box {
-  position: relative;
-  width: 100%;
-  max-width: 380px;
-  aspect-ratio: 1 / 1;
-  margin: 0 auto;
-  border: 1.5px solid var(--border-wire);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: #e2e8f0;
-}
-
-.face-grid {
-  position: absolute;
-  inset: 18%;
-  border: 2px dashed var(--border-wire);
-  background-image:
-    linear-gradient(to right, rgba(30, 41, 59, 0.2) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 41, 59, 0.2) 1px, transparent 1px);
-  background-size: 33.33% 33.33%;
-  pointer-events: none;
-}
-
-/* ================= RESPONSIVE MOBILE (BOTTOM NAV SEPERTI MOCKUP 2) ================= */
+/* ================= RESPONSIVE MOBILE (BOTTOM NAVIGATION) ================= */
 @media (max-width: 768px) {
   body {
-    padding-bottom: 76px; /* Ruang aman agar konten tidak tertutup menu bawah */
+    padding-bottom: 78px;
   }
 
-  /* Sidebar otomatis berubah menjadi Bottom Navigation Bar di HP */
   .sidebar {
     position: fixed;
     bottom: 0;
@@ -319,19 +389,18 @@ input:focus, select:focus, textarea:focus {
     top: auto;
     width: 100% !important;
     min-height: auto !important;
-    height: 68px;
+    height: 70px;
     flex-direction: row !important;
     align-items: center;
     justify-content: space-around;
     padding: 0.35rem 0.5rem;
     border-right: none;
-    border-top: 1.5px solid var(--border-wire);
+    border-top: 2px solid var(--border-wire);
     background: var(--bg-surface);
     z-index: 1050;
     overflow-x: auto;
   }
 
-  /* Sembunyikan teks judul/profil besar di dalam sidebar saat mode HP */
   .sidebar h4,
   .sidebar h5,
   .sidebar .sidebar-header,
@@ -347,9 +416,9 @@ input:focus, select:focus, textarea:focus {
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 0.4rem 0.25rem;
+    padding: 0.4rem 0.3rem;
     font-size: 0.72rem;
-    gap: 0.2rem;
+    gap: 0.25rem;
     white-space: nowrap;
   }
 
@@ -359,7 +428,8 @@ input:focus, select:focus, textarea:focus {
 
   .nav-btn.active {
     box-shadow: none;
-    background: var(--bg-muted);
+    background: var(--primary-soft);
+    border-color: var(--primary);
   }
 
   main {
@@ -368,16 +438,11 @@ input:focus, select:focus, textarea:focus {
   }
 
   .kartu .angka {
-    font-size: 1.65rem;
+    font-size: 1.7rem;
   }
 
-  .panel {
-    padding: 1rem;
-  }
-
-  /* Naikkan posisi toast agar tidak bertabrakan dengan bottom nav */
   .toast-box {
-    bottom: 80px;
+    bottom: 82px;
     right: 0.75rem;
     left: 0.75rem;
     max-width: none;
@@ -386,34 +451,12 @@ input:focus, select:focus, textarea:focus {
 
 /* ================= MODE CETAK / PRINT ================= */
 @media print {
-  body {
-    background: #fff;
-    padding-bottom: 0;
-  }
-  .sidebar, .toast-box, .btn {
-    display: none !important;
-  }
-  main {
-    padding: 0 !important;
-    margin: 0 !important;
-    width: 100% !important;
-  }
-  * {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  .panel, .kartu {
-    box-shadow: none;
-    border: 1px solid #999;
-  }
-  .table-responsive {
-    overflow: visible;
-    border: none;
-  }
-  thead {
-    display: table-header-group;
-  }
-  tr, .kartu, .panel {
-    break-inside: avoid;
-  }
+  body { background: #fff; padding-bottom: 0; }
+  .sidebar, .toast-box, .btn { display: none !important; }
+  main { padding: 0 !important; margin: 0 !important; width: 100% !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .panel, .kartu { box-shadow: none; border: 1px solid #999; }
+  .table-responsive { overflow: visible; border: none; }
+  thead { display: table-header-group; }
+  tr, .kartu, .panel { break-inside: avoid; }
 }
