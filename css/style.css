@@ -25,7 +25,6 @@
 
 body {
   background-color: var(--bg-canvas);
-  /* Pola titik-titik halus agar background tidak polos membosankan */
   background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
   background-size: 20px 20px;
   color: var(--text-main);
@@ -49,7 +48,6 @@ body {
   background-size: 100% 100%, 100% 100%, 22px 22px;
 }
 
-/* Kartu Form Login */
 #login .panel,
 #login .card,
 #login > div {
@@ -74,7 +72,6 @@ body {
   color: var(--text-main);
 }
 
-/* Tombol Login Utama */
 #login button[type="submit"],
 #login .btn-primary {
   width: 100%;
@@ -96,7 +93,7 @@ body {
   box-shadow: var(--shadow-wire);
 }
 
-/* Styling Khusus Tombol Login Demo (Admin HR / Karyawan) */
+/* Tombol Login Demo */
 #login .btn-outline-primary,
 #login .btn-outline-secondary,
 #login .btn-outline-dark,
@@ -170,6 +167,130 @@ body {
   box-shadow: 3px 3px 0px var(--border-wire);
 }
 
+/* ================= TOP HEADER DASHBOARD (SEJAJAR & RESPONSIF) ================= */
+.top-header {
+  background: var(--bg-surface);
+  border-bottom: 2px solid var(--border-wire);
+  padding: 1rem 1.5rem;
+  margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.header-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.4px;
+  color: var(--text-main);
+}
+
+/* Kotak Filter Tanggal di Sebelah Judul */
+.date-filter-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-muted);
+  border: 1.5px solid var(--border-wire);
+  border-radius: var(--radius-md);
+  padding: 0.35rem 0.75rem;
+  box-shadow: 2px 2px 0px var(--border-wire);
+}
+
+.date-filter-pill label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.date-filter-pill input[type="date"] {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  padding: 0.15rem 0.25rem !important;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+/* Pojok Kanan: Tombol Ekspor & Profil User */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-export {
+  background: var(--border-wire) !important;
+  color: #ffffff !important;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  border-radius: var(--radius-md);
+}
+
+.user-profile-box {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-wire);
+  border-radius: 50px;
+  padding: 0.3rem 0.95rem 0.3rem 0.35rem;
+  box-shadow: 2px 2px 0px var(--border-wire);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.user-profile-box:hover {
+  transform: translate(-1px, -1px);
+  background: var(--primary-soft);
+}
+
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  border: 1.5px solid var(--border-wire);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.user-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.user-role {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 /* ================= PANEL & KARTU KPI ================= */
 .panel {
   background: var(--bg-surface);
@@ -206,7 +327,6 @@ body {
   letter-spacing: -0.6px;
 }
 
-/* Warna Indikator Cerah & Kontras */
 .biru { color: #2563eb; }
 .merah { color: #dc2626; }
 .hijau { color: #16a34a; }
@@ -312,7 +432,6 @@ tbody tr:hover {
   background-color: var(--primary-soft);
 }
 
-/* Badge Status di Tabel */
 .badge {
   padding: 0.35em 0.65em;
   border-radius: 6px;
@@ -348,6 +467,30 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 3px 3px 0px var(--border-wire);
 }
 
+/* ================= KOMPONEN KAMERA / FACE GUIDE ================= */
+.camera-box {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border: 1.5px solid var(--border-wire);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.face-grid {
+  position: absolute;
+  inset: 18%;
+  border: 2px dashed var(--border-wire);
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.2) 1px, transparent 1px);
+  background-size: 33.33% 33.33%;
+  pointer-events: none;
+}
+
 /* ================= TOAST NOTIFICATION ================= */
 .toast-box {
   position: fixed;
@@ -375,10 +518,27 @@ input:focus, select:focus, textarea:focus {
   background: #dc2626;
 }
 
-/* ================= RESPONSIVE MOBILE (BOTTOM NAVIGATION) ================= */
+/* ================= RESPONSIVE MOBILE (BOTTOM NAV & HEADER) ================= */
 @media (max-width: 768px) {
   body {
     padding-bottom: 78px;
+  }
+
+  .top-header {
+    margin: -1rem -1rem 1.25rem -1rem;
+    padding: 0.85rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-left,
+  .header-right {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .header-title {
+    font-size: 1.2rem;
   }
 
   .sidebar {
@@ -453,6 +613,7 @@ input:focus, select:focus, textarea:focus {
 @media print {
   body { background: #fff; padding-bottom: 0; }
   .sidebar, .toast-box, .btn { display: none !important; }
+  .top-header { margin: 0 0 1rem 0; border-bottom: 1px solid #999; }
   main { padding: 0 !important; margin: 0 !important; width: 100% !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .panel, .kartu { box-shadow: none; border: 1px solid #999; }
