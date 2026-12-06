@@ -42,26 +42,42 @@
   </aside>
 
   <main class="flex-grow-1 p-4">
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 d-print-none">
-      <h4 id="judul" class="mb-0">Dashboard Utama</h4>
-      <div class="d-flex align-items-center gap-2">
+    <header class="top-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3 d-print-none">
+      <!-- Kiri: Judul Dashboard & Input Tanggal Sejajar -->
+      <div class="header-left d-flex align-items-center gap-3 flex-wrap">
+        <h1 id="judul" class="header-title h4 fw-bold mb-0">Dashboard Utama</h1>
+        
+        <div id="dTglWrap" data-role="Manager Admin" class="date-filter-pill d-flex align-items-center gap-2">
+          <label for="dTgl" class="mb-0 small text-muted">Tanggal:</label>
+          <input type="date" id="dTgl" class="form-control form-control-sm border-0 bg-transparent p-0" value="2026-11-25">
+        </div>
+      </div>
+
+      <!-- Kanan: Tombol Cetak & Info Profil User -->
+      <div class="header-right d-flex align-items-center gap-3">
         <div class="dropdown">
-          <button class="btn btn-sm btn-dark dropdown-toggle" data-bs-toggle="dropdown">Cetak / Ekspor</button>
+          <button class="btn btn-dark btn-export dropdown-toggle" data-bs-toggle="dropdown">Cetak / Ekspor</button>
           <ul class="dropdown-menu dropdown-menu-end">
             <li><button class="dropdown-item" id="btnCetak">Cetak</button></li>
             <li><button class="dropdown-item" id="btnPdf">Unduh PDF</button></li>
             <li><button class="dropdown-item" id="btnExcel">Unduh Excel (.xlsx)</button></li>
           </ul>
         </div>
+
+        <div class="user-profile-box d-flex align-items-center gap-2">
+          <div class="user-avatar" id="headerAvatar">SR</div>
+          <div class="user-details d-flex flex-column lh-sm">
+            <span class="user-name fw-semibold small" id="headerUserName">Siti Rahma</span>
+            <span class="user-role text-muted" style="font-size: 0.75rem;" id="headerUserRole">Admin HRD</span>
+          </div>
+        </div>
       </div>
-    </div>
+    </header>
+
     <div id="kopCetak" class="d-none d-print-block mb-3"></div>
 
     <!-- 1. DASHBOARD -->
     <section id="v-dashboard">
-      <div id="dTglWrap" data-role="Manager Admin" class="d-flex align-items-center gap-2 mb-3 d-print-none">
-        <label class="small text-muted">Tanggal</label><input type="date" id="dTgl" class="form-control form-control-sm w-auto">
-      </div>
       <div id="dIsi"></div>
     </section>
 
