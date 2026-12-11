@@ -593,3 +593,79 @@ input:focus, select:focus, textarea:focus {
   thead { display: table-header-group; }
   tr, .kartu, .panel { break-inside: avoid; }
 }
+
+/* ================= TAMBAHAN RESPONSIVE & KAMERA SELFIE ================= */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 1050;
+}
+
+.camera-box {
+  aspect-ratio: 4 / 3;
+  max-width: 480px;
+}
+
+#vidKamera {
+  transform: scaleX(-1); /* Efek mirror kamera depan saat selfie */
+}
+
+.face-guide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52%;
+  height: 68%;
+  transform: translate(-50%, -50%);
+  border: 2px dashed rgba(255, 255, 255, 0.7);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+/* Pastikan profil kanan atas rapi di desktop & mobile */
+.user-profile-box {
+  padding: 0.3rem 0.85rem 0.3rem 0.35rem;
+}
+
+@media (max-width: 575.98px) {
+  .user-profile-box {
+    padding: 0.25rem;
+  }
+}
+
+/* ================= COLLAPSE SIDEBAR DI DESKTOP ================= */
+@media (min-width: 768px) {
+  .sidebar {
+    width: 250px;
+    min-width: 250px;
+    max-width: 250px;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: all 0.25s ease;
+  }
+
+  .sidebar.sidebar-collapsed {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-right: none !important;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+#btnMobileMenu {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1.5px solid var(--border-wire);
+  box-shadow: 2px 2px 0px var(--border-wire);
+  padding: 0.35rem 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  cursor: pointer;
+  position: relative;
+  z-index: 10;
+}
