@@ -21,20 +21,31 @@ function notif(t, bahaya) {
 function labelSimpan() {
   const aman = modeServer || store.ok(), el = $("#sumber");
   if (!el) return;
-  el.textContent = infoMuat + " | " + (modeServer ? "Simpan: file JSON (server)" : aman ? "Simpan: localStorage browser" : "PERINGATAN: penyimpanan browser diblokir, perubahan hilang saat refresh");
+  el.textContent = aman ? "Status Sistem: Tersinkronisasi" : "Peringatan: Penyimpanan sesi diblokir browser";
   el.className = "badge border " + (aman ? "text-bg-light" : "text-bg-danger");
 }
-async function simpan() { // simpan ke server (jika ada), kalau tidak ke localStorage; tidak pernah melempar error
+
+async function simpan() {
   const data = { karyawan, absensi, pengajuan };
   if (modeServer) {
     try {
-      const r = await fetch("api/simpan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const r = await fetch("api/simpan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
       if (!r.ok) throw new Error(r.status);
-      return notif("Perubahan tersimpan ke file JSON.");
-    } catch (e) { modeServer = false; }
+      return notif("Data berhasil disimpan.");
+    } catch (e) {
+      modeServer = false;
+    }
   }
-  try { localStorage.setItem(KEY, JSON.stringify(data)); notif("Perubahan tersimpan di browser (localStorage)."); }
-  catch (e) { notif("Perubahan TIDAK tersimpan permanen: penyimpanan browser diblokir. Data akan kembali awal saat halaman di-refresh.", true); }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    notif("Data berhasil disimpan.");
+  } catch (e) {
+    notif("Gagal menyimpan perubahan: akses penyimpanan browser diblokir.", true);
+  }
   labelSimpan();
 }
 const fmtD = d => d.toLocaleDateString("sv-SE");
@@ -155,6 +166,13 @@ function mulai() {
 }
 function aturAkses() { // bangun sidebar & tampilkan elemen sesuai role
   $("#infoUser").innerHTML = `<strong>${esc(me.nama)}</strong><br><span class="badge text-bg-${BADGE[me.role]}">${me.role}</span> ${esc(me.divisi)}`;
+
+  // Update Header Profil Dinamis di pojok kanan atas
+  const inisial = me.nama.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+  if ($("#headerAvatar")) $("#headerAvatar").textContent = inisial || "U";
+  if ($("#headerUserName")) $("#headerUserName").textContent = me.nama;
+  if ($("#headerUserRole")) $("#headerUserRole").textContent = `${me.role} • ${me.divisi}`;
+
   $("#nav").innerHTML = Object.keys(MENU).filter(boleh).map(v => `<button class="nav-btn" data-view="${v}">${MENU[v].j}</button>`).join("");
   document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => buka(b.dataset.view));
   document.querySelectorAll("[data-role]").forEach(el => el.classList.toggle("d-none", !el.dataset.role.split(" ").includes(me.role)));
@@ -292,13 +310,7 @@ function renderDashboard() {
   }
   $("#dIsi").innerHTML = h;
 }
-function renderAbsensi() {
-  if (me.role === "User") {
-    const a = absensi.find(x => x.kid === me.id && x.tanggal === hariIni());
-    $("#ciInfo").textContent = a ? `Hari ini: ${a.ket}${a.masuk ? " | masuk " + a.masuk : ""}${a.pulang ? " | pulang " + a.pulang : ""}` : "Belum ada absensi hari ini.";
-  }
-  gambarTabel("absensi", me.role === "Admin" ? id => btn("editA", id, "Ubah") + btn("hapusA", id, "Hapus", "danger") : null);
-}
+
 [["#dTgl", renderDashboard], ["#aCari", renderAbsensi], ["#aTgl", renderAbsensi], ["#aStatus", renderAbsensi], ["#aDivisi", renderAbsensi],
  ["#pStatus", renderSemua], ["#vStatus", renderSemua], ["#rDivisi", renderSemua], ["#fmCari", renderSemua], ["#fmDivisi", renderSemua], ["#fmRole", renderSemua]]
   .forEach(([s, f]) => $(s).oninput = f);
@@ -364,7 +376,10 @@ async function prosesAbsenFoto(jenis) {
   const vid = $("#vidKamera"), cnv = $("#kanvasFoto");
   const w = 320, h = Math.round((vid.videoHeight / vid.videoWidth) * w) || 240;
   cnv.width = w; cnv.height = h;
-  cnv.getContext("2d").drawImage(vid, 0, 0, w, h);
+  const ctx = cnv.getContext("2d");
+  ctx.translate(w, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(vid, 0, 0, w, h);
   let fotoHasil = cnv.toDataURL("image/jpeg", 0.6);
 
   // Simpan sebagai file JPG jika server aktif
