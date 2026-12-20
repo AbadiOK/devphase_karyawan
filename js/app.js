@@ -360,7 +360,7 @@ function lihatFoto(src, judul) {
 
 async function prosesAbsenFoto(jenis) {
   const jam = $("#simJam").value, a = absenHariIni();
-  if (!jam) return alert("Isi jam simulasi terlebih dahulu.");
+  if (!jam) return alert("Waktu absensi belum terisi.");
   if (!streamKamera) return alert("Kamera belum aktif. Pastikan izin kamera diberikan.");
 
   if (jenis === "masuk") {
