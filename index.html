@@ -3,17 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HRMS - Human Resource Management System</title>
+  <title>Hadirin - Smart Attendance System</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="css/style.css" rel="stylesheet">
+  <link href="css/style.css?v=3" rel="stylesheet">
 </head>
 <body>
 
 <!-- LOGIN -->
 <section id="login" class="min-vh-100 d-flex align-items-center justify-content-center p-3">
   <div class="panel" style="max-width:420px;width:100%">
-    <h4 class="fw-bold mb-0">HRMS</h4>
-    <p class="text-muted small">Sistem Informasi Absensi & Manajemen Karyawan</p>
+    <div class="d-flex flex-column align-items-center text-center gap-2 mb-1">
+      <img id="brandLogoLogin" src="img/Logo-Hadirin.jpeg" class="brand-logo" style="width:130px;height:130px;object-fit:contain;" alt="Logo">
+      <div>
+        <h4 id="brandNameLogin" class="fw-bold mb-0">Hadirin</h4>
+        <p id="brandSubLogin" class="text-muted small mb-0">Smart Attendance System</p>
+      </div>
+    </div>
+    <hr class="my-3">
     <form id="fLogin">
       <div class="mb-2">
         <label class="form-label">Email</label>
@@ -28,10 +34,11 @@
     </form>
     <hr>
     <div class="small text-muted mb-2">Akun demo (password: 123456)</div>
-    <div class="d-flex gap-2">
-      <button type="button" class="btn btn-sm btn-outline-secondary demo flex-fill" data-email="andi@perusahaan.id">User</button>
-      <button type="button" class="btn btn-sm btn-outline-secondary demo flex-fill" data-email="rizky@perusahaan.id">Manager</button>
-      <button type="button" class="btn btn-sm btn-outline-secondary demo flex-fill" data-email="siti@perusahaan.id">Admin</button>
+    <div class="row g-2">
+      <div class="col-6"><button type="button" class="btn btn-sm btn-outline-secondary demo w-100" data-email="andi@perusahaan.id">User</button></div>
+      <div class="col-6"><button type="button" class="btn btn-sm btn-outline-secondary demo w-100" data-email="rizky@perusahaan.id">Manager</button></div>
+      <div class="col-6"><button type="button" class="btn btn-sm btn-outline-secondary demo w-100" data-email="siti@perusahaan.id">Admin HR</button></div>
+      <div class="col-6"><button type="button" class="btn btn-sm btn-outline-secondary demo w-100" data-email="superadmin@perusahaan.id">Super Admin</button></div>
     </div>
   </div>
 </section>
@@ -44,49 +51,27 @@
   <div class="d-flex min-vh-100">
     <!-- SIDEBAR -->
     <aside class="sidebar p-3 d-print-none" id="mobileSidebar">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">HRMS</h5>
-        <button type="button" id="btnCloseSidebar" class="btn btn-sm btn-outline-dark d-md-none" aria-label="Tutup Menu">✕</button>
+      <div class="position-relative text-center mb-3 pt-1">
+        <button type="button" id="btnCloseSidebar" class="btn btn-sm btn-outline-dark d-md-none position-absolute top-0 end-0" aria-label="Tutup Menu">✕</button>
+        <div class="d-flex flex-column align-items-center gap-2">
+          <img id="brandLogoSidebar" src="img/Logo-Hadirin.jpeg" class="brand-logo-sm" alt="Logo">
+          <h5 id="brandNameSidebar" class="fw-bold mb-0">Hadirin</h5>
+        </div>
       </div>
-      <div id="infoUser" class="small mb-3"></div>
       <nav id="nav" class="nav flex-column gap-1"></nav>
       <hr class="mt-auto">
       <button type="button" id="btnLogout" class="btn btn-sm btn-outline-dark w-100">Keluar</button>
-      <small class="text-muted d-block mt-3">Jam masuk 08:00<br>Jam pulang 17:00</small>
     </aside>
 
     <!-- KONTEN UTAMA -->
     <main class="flex-grow-1 p-3 p-md-4">
       <header class="top-header d-flex justify-content-between align-items-center mb-4 gap-2 d-print-none">
-        <!-- Kiri: Tombol Menu Mobile + Judul Halaman & Filter Tanggal -->
-        <div class="header-left d-flex align-items-center gap-2 gap-md-3 flex-wrap">
-          <div class="d-flex align-items-center gap-2">
-            <button type="button" id="btnMobileMenu" class="btn btn-sm btn-outline-dark" aria-label="Buka / Sembunyikan Menu">
-             ☰
-            </button>
-            <h1 id="judul" class="header-title h4 fw-bold mb-0">Dashboard Utama</h1>
-          </div>
-
-          <div id="dTglWrap" data-role="Manager Admin" class="date-filter-pill d-flex align-items-center gap-2">
-            <label for="dTgl" class="mb-0 small text-muted d-none d-sm-inline">Tanggal:</label>
-            <input type="date" id="dTgl" class="form-control form-control-sm border-0 bg-transparent p-0" value="2026-11-25">
-          </div>
+        <div class="header-left d-flex align-items-center gap-2">
+          <button type="button" id="btnMobileMenu" class="btn btn-sm btn-outline-dark" aria-label="Buka / Sembunyikan Menu">☰</button>
+          <h1 id="judul" class="header-title h4 fw-bold mb-0">Dashboard</h1>
         </div>
 
-        <!-- Kanan: Tombol Cetak & Profil User Dinamis -->
         <div class="header-right d-flex align-items-center gap-2">
-          <div class="dropdown">
-            <button type="button" class="btn btn-dark btn-export dropdown-toggle" data-bs-toggle="dropdown">
-              <span class="d-none d-sm-inline">Cetak / Ekspor</span>
-              <span class="d-inline d-sm-none">Ekspor</span>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><button type="button" class="dropdown-item" id="btnCetak">Cetak</button></li>
-              <li><button type="button" class="dropdown-item" id="btnPdf">Unduh PDF</button></li>
-              <li><button type="button" class="dropdown-item" id="btnExcel">Unduh Excel (.xlsx)</button></li>
-            </ul>
-          </div>
-
           <div class="user-profile-box d-flex align-items-center gap-2">
             <div class="user-avatar" id="headerAvatar">-</div>
             <div class="user-details d-none d-sm-flex flex-column lh-sm">
@@ -101,6 +86,12 @@
 
       <!-- 1. DASHBOARD -->
       <section id="v-dashboard">
+        <div id="dTglWrap" data-role="Manager Admin" class="d-flex justify-content-end mb-3 d-print-none">
+          <div class="date-filter-pill d-flex align-items-center gap-2">
+            <label for="dTgl" class="mb-0 small text-muted">Filter Tanggal:</label>
+            <input type="date" id="dTgl" class="form-control form-control-sm border-0 bg-transparent p-0" value="2026-11-25">
+          </div>
+        </div>
         <div id="dIsi"></div>
       </section>
 
@@ -129,6 +120,7 @@
           <div class="col-12 col-lg-6">
             <div class="panel h-100 mb-0">
               <h6 class="fw-bold mb-3">Status Kehadiran Hari Ini (<span id="tglHariIni"></span>)</h6>
+              <div class="small text-muted mb-2">Jam kerja berlaku: <strong id="infoJamAktif">08:00 - 17:00</strong></div>
               <div id="ciInfo" class="mb-3"></div>
               <div class="row g-2" id="ciPreviewFoto"></div>
             </div>
@@ -138,9 +130,10 @@
 
       <!-- 3. HISTORY / DATA ABSENSI -->
       <section id="v-absensi" class="d-none">
+        
         <div class="panel">
           <div class="filter-bar d-flex flex-column flex-md-row gap-2 mb-3 d-print-none">
-            <input id="aCari" data-role="Manager Admin" class="form-control" placeholder="Cari nama...">
+            <input id="aCari" data-role="Manager Admin Administrator" class="form-control" placeholder="Cari nama...">
             <input type="date" id="aTgl" class="form-control">
             <select id="aStatus" class="form-select">
               <option value="">Semua status</option>
@@ -151,8 +144,8 @@
               <option>Cuti</option>
               <option>Alpa</option>
             </select>
-            <select id="aDivisi" data-role="Admin" class="form-select"></select>
-            <button type="button" id="aTambah" data-role="Admin" class="btn btn-primary text-nowrap ms-md-auto">+ Tambah Absensi</button>
+            <select id="aDivisi" data-role="Admin Administrator" class="form-select"></select>
+            <button type="button" id="aTambah" data-role="Admin Administrator" class="btn btn-primary text-nowrap ms-md-auto">+ Tambah Absensi</button>
           </div>
           <div class="table-responsive">
             <table class="table align-middle">
@@ -207,8 +200,18 @@
       <!-- 6. REPORT -->
       <section id="v-report" class="d-none">
         <div class="panel">
-          <div class="filter-bar d-flex flex-column flex-md-row gap-2 mb-3 d-print-none">
-            <select id="rDivisi" data-role="Admin" class="form-select"></select>
+          <div class="filter-bar d-flex flex-column flex-md-row align-items-md-center gap-2 mb-3 d-print-none">
+            <select id="rDivisi" data-role="Admin" class="form-select" style="max-width:240px;"></select>
+            <div class="dropdown ms-md-auto">
+              <button type="button" class="btn btn-dark btn-export dropdown-toggle" data-bs-toggle="dropdown">
+                Cetak / Ekspor
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><button type="button" class="dropdown-item" id="btnCetak">Cetak</button></li>
+                <li><button type="button" class="dropdown-item" id="btnPdf">Unduh PDF</button></li>
+                <li><button type="button" class="dropdown-item" id="btnExcel">Unduh Excel (.xlsx)</button></li>
+              </ul>
+            </div>
           </div>
           <div class="table-responsive">
             <table class="table align-middle">
@@ -230,6 +233,7 @@
               <option>User</option>
               <option>Manager</option>
               <option>Admin</option>
+              <option>Administrator</option>
             </select>
             <button type="button" id="kTambah" class="btn btn-primary text-nowrap ms-md-auto">+ Tambah Karyawan</button>
           </div>
@@ -238,6 +242,100 @@
               <thead id="h-master"></thead>
               <tbody id="b-master"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. PENGATURAN BRANDING & TEMA (ADMINISTRATOR ONLY) -->
+      <section id="v-branding" class="d-none">
+        <div class="row g-3">
+          <div class="col-12 col-lg-7">
+            <div class="panel mb-0">
+              <h6 class="fw-bold mb-3">Identitas Perusahaan & Tampilan Aplikasi</h6>
+              <div class="mb-3">
+                <label class="form-label">Nama Perusahaan / Aplikasi</label>
+                <input id="bNama" class="form-control" placeholder="Contoh: PT Maju Bersama / Hadirin">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Tagline / Subjudul</label>
+                <input id="bSub" class="form-control" placeholder="Smart Attendance System">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Logo Perusahaan (PNG/JPG, maks 1MB)</label>
+                <input id="bLogoFile" type="file" accept="image/*" class="form-control">
+                <div class="form-text">Logo otomatis tampil di halaman Login, Sidebar, dan Kop Laporan.</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Tema Warna Dashboard</label>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  <button type="button" class="btn btn-sm btn-outline-dark tema-preset" data-p="#2563eb" data-s="#eff6ff">Biru Elektrik (Default)</button>
+                  <button type="button" class="btn btn-sm btn-outline-dark tema-preset" data-p="#059669" data-s="#ecfdf5">Hijau Zamrud</button>
+                  <button type="button" class="btn btn-sm btn-outline-dark tema-preset" data-p="#7c3aed" data-s="#f5f3ff">Ungu Modern</button>
+                  <button type="button" class="btn btn-sm btn-outline-dark tema-preset" data-p="#dc2626" data-s="#fef2f2">Merah Korporat</button>
+                  <button type="button" class="btn btn-sm btn-outline-dark tema-preset" data-p="#0f172a" data-s="#f1f5f9">Monokrom Gelap</button>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <input id="bWarna" type="color" class="form-control form-control-color" value="#2563eb" title="Pilih warna custom">
+                  <small class="text-muted">Atau pilih warna kustom sesuai identitas perusahaan</small>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" id="bSimpan" class="btn btn-primary">Simpan Perubahan</button>
+                <button type="button" id="bReset" class="btn btn-outline-danger">Reset ke Default Hadirin</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-5">
+            <div class="panel h-100 mb-0">
+              <h6 class="fw-bold mb-3">Pratinjau Logo Aktif</h6>
+              <div class="p-4 border rounded text-center bg-light">
+                <img id="bLogoPreview" class="mb-2 d-none" style="max-height:84px;max-width:100%;object-fit:contain;" alt="Preview Logo">
+                <div id="bLogoEmpty" class="text-muted small py-3">Belum ada logo kustom (menggunakan teks default)</div>
+                <div id="bNamaPreview" class="fw-bold fs-5">Hadirin</div>
+                <div id="bSubPreview" class="text-muted small">Smart Attendance System</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- PENGATURAN JAM KERJA (ADMIN HR ONLY) -->
+      <section id="v-jamkerja" class="d-none">
+        <div class="row g-3">
+          <div class="col-12 col-lg-7">
+            <div class="panel mb-0">
+              <h6 class="fw-bold mb-1">Pengaturan Jam Kerja Standar</h6>
+              <p class="small text-muted mb-3">
+                Perubahan jam masuk dan pulang otomatis berlaku untuk perhitungan status kehadiran, keterlambatan, dan pulang cepat di <strong>semua divisi</strong>.
+              </p>
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                  <label for="setJamMasuk" class="form-label fw-semibold">Jam Masuk</label>
+                  <input type="time" id="setJamMasuk" class="form-control">
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label for="setJamPulang" class="form-label fw-semibold">Jam Pulang</label>
+                  <input type="time" id="setJamPulang" class="form-control">
+                </div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="btnSimpanJam" class="btn btn-primary">Simpan Jam Kerja</button>
+                <button type="button" id="btnResetJam" class="btn btn-outline-danger">Reset ke Default (08:00 - 17:00)</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-5">
+            <div class="panel h-100 mb-0">
+              <h6 class="fw-bold mb-3">Jadwal Aktif Saat Ini</h6>
+              <div class="p-3 border rounded bg-light">
+                <div class="small text-muted">Jam Masuk Standar</div>
+                <div id="jkPreviewMasuk" class="fs-3 fw-bold text-primary mb-2">08:00</div>
+                <div class="small text-muted">Jam Pulang Standar</div>
+                <div id="jkPreviewPulang" class="fs-3 fw-bold text-dark">17:00</div>
+              </div>
+              <small class="text-muted d-block mt-2">
+                Catatan: seluruh data Dashboard, History, Report, dan Check-In karyawan langsung menyesuaikan jadwal ini.
+              </small>
+            </div>
           </div>
         </div>
       </section>
@@ -262,7 +360,7 @@
         </div>
         <div class="mb-2"><label class="form-label">Email</label><input id="kEmail" class="form-control"></div>
         <div class="row g-2 mb-2">
-          <div class="col-12 col-sm-4"><label class="form-label">Role</label><select id="kRole" class="form-select"><option>User</option><option>Manager</option><option>Admin</option></select></div>
+          <div class="col-12 col-sm-4"><label class="form-label">Role</label><select id="kRole" class="form-select"><option>User</option><option>Manager</option><option>Admin</option><option>Administrator</option></select></div>
           <div class="col-6 col-sm-4"><label class="form-label">Kuota Cuti</label><input type="number" id="kKuota" class="form-control" min="0" max="365"></div>
           <div class="col-6 col-sm-4"><label class="form-label">Password</label><input id="kPass" class="form-control"></div>
         </div>
@@ -315,7 +413,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <div id="pKidRow" data-role="Admin" class="mb-2"><label class="form-label">Karyawan</label><select id="pKid" class="form-select"></select></div>
+        <div id="pKidRow" data-role="Admin Administrator" class="mb-2"><label class="form-label">Karyawan</label><select id="pKid" class="form-select"></select></div>
         <div class="mb-2"><label class="form-label">Jenis</label><select id="pJenis" class="form-select"><option>Cuti</option><option>Izin</option><option>Sakit</option></select></div>
         <div class="row g-2 mb-2">
           <div class="col-6"><label class="form-label">Mulai</label><input type="date" id="pMulai" class="form-control"></div>

@@ -1,5 +1,6 @@
 /* ===== Konfigurasi & state ===== */
-const JAM_MASUK = "08:00", JAM_PULANG = "17:00", KEY = "absensi_db_v2";
+let JAM_MASUK = "08:00", JAM_PULANG = "17:00";
+const KEY = "absensi_db_v4", JAM_KEY = "hadirin_jam_v1";
 let karyawan = [], absensi = [], pengajuan = [], me = null, aktif = "dashboard";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -52,22 +53,25 @@ const fmtD = d => d.toLocaleDateString("sv-SE");
 const hariIni = () => fmtD(new Date());
 const jamKini = () => new Date().toTimeString().slice(0, 5);
 const BADGE = { "Tepat Waktu": "success", Terlambat: "warning", Izin: "info", Sakit: "secondary", Cuti: "primary", Alpa: "danger",
-                Pending: "warning", Approved: "success", Rejected: "danger", User: "secondary", Manager: "info", Admin: "dark" };
+                Pending: "warning", Approved: "success", Rejected: "danger", User: "secondary", Manager: "info", Admin: "dark", Administrator: "primary" };
 
 /* ===== Matriks menu & hak akses (RBAC) ===== */
 const MENU = {
-  dashboard: { j: "Dashboard Utama", r: "User Manager Admin" },
+  dashboard: { j: "Dashboard", r: "User Manager Admin" },
   checkin:   { j: "Absensi Karyawan", r: "User Manager Admin" },
   absensi:   { j: "History / Data Absensi", r: "User Manager Admin" },
   pengajuan: { j: "Pengajuan Ketidakhadiran", r: "User Manager Admin" },
   approval:  { j: "Approval Ketidakhadiran", r: "Manager Admin" },
   report:    { j: "Report / Rekapitulasi", r: "Manager Admin" },
-  master:    { j: "User Management & Master Data", r: "Admin" }
+  master:    { j: "User Management", r: "Admin Administrator" },
+  jamkerja:  { j: "Pengaturan Jam Kerja", r: "Admin" },
+  branding:  { j: "Pengaturan Branding", r: "Administrator" }
 };
+const isAdmin = () => me && (me.role === "Admin" || me.role === "Administrator");
 const boleh = v => MENU[v].r.split(" ").includes(me.role);
-const timScope = () => me.role === "Admin" ? karyawan : me.role === "Manager" ? karyawan.filter(k => k.divisi === me.divisi) : [me];
+const timScope = () => isAdmin() ? karyawan.filter(k => k.role !== "Administrator") : me.role === "Manager" ? karyawan.filter(k => k.divisi === me.divisi && k.role !== "Administrator") : [me];
 const idScope = () => timScope().map(k => k.id);
-const bolehApprove = p => p.kid !== me.id && (me.role === "Admin" || (me.role === "Manager" && divisiK(p.kid) === me.divisi));
+const bolehApprove = p => p.kid !== me.id && (isAdmin() || (me.role === "Manager" && divisiK(p.kid) === me.divisi));
 let streamKamera = null;
 async function aturKamera(nyala) {
   if (!nyala) {
@@ -92,7 +96,7 @@ async function aturKamera(nyala) {
 /* ===== Logika algoritma: keterlambatan & status kehadiran ===== */
 function hitung(a) {
   if (a.ket !== "Hadir") return { status: a.ket, telat: 0, cepat: 0 };
-  const telat = Math.max(0, toMin(a.masuk) - toMin(JAM_MASUK));
+  const telat = a.masuk ? Math.max(0, toMin(a.masuk) - toMin(JAM_MASUK)) : 0;
   const cepat = a.pulang ? Math.max(0, toMin(JAM_PULANG) - toMin(a.pulang)) : 0;
   return { status: telat > 0 ? "Terlambat" : "Tepat Waktu", telat, cepat };
 }
@@ -161,13 +165,17 @@ $("#fLogin").onsubmit = e => {
 document.querySelectorAll(".demo").forEach(b => b.onclick = () => { $("#lEmail").value = b.dataset.email; $("#lPass").value = "123456"; $("#fLogin").requestSubmit(); });
 $("#btnLogout").onclick = () => { sessionStorage.removeItem("uid"); me = null; aturKamera(false); tampilLogin(); };
 function mulai() {
-  $("#login").classList.add("d-none"); $("#app").classList.remove("d-none");
-  $("#simJam").value = jamKini(); aturAkses(); buka("dashboard");
+  // Reset semua filter saat ganti akun agar tidak nyangkut di divisi tertentu
+  ["#aCari", "#aTgl", "#aStatus", "#aDivisi", "#rDivisi", "#fmCari", "#fmDivisi", "#fmRole"].forEach(s => {
+    if ($(s)) $(s).value = "";
+  });
+  $("#login").classList.add("d-none");
+  $("#app").classList.remove("d-none");
+  $("#simJam").value = jamKini();
+  aturAkses();
+  buka(me.role === "Administrator" ? "branding" : "dashboard");
 }
 function aturAkses() { // bangun sidebar & tampilkan elemen sesuai role
-  $("#infoUser").innerHTML = `<strong>${esc(me.nama)}</strong><br><span class="badge text-bg-${BADGE[me.role]}">${me.role}</span> ${esc(me.divisi)}`;
-
-  // Update Header Profil Dinamis di pojok kanan atas
   const inisial = me.nama.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
   if ($("#headerAvatar")) $("#headerAvatar").textContent = inisial || "U";
   if ($("#headerUserName")) $("#headerUserName").textContent = me.nama;
@@ -178,28 +186,33 @@ function aturAkses() { // bangun sidebar & tampilkan elemen sesuai role
   document.querySelectorAll("[data-role]").forEach(el => el.classList.toggle("d-none", !el.dataset.role.split(" ").includes(me.role)));
 }
 function buka(v) {
-  if (!boleh(v)) v = "dashboard";
+  if (!boleh(v)) v = me.role === "Administrator" ? "branding" : "dashboard";
   aktif = v;
-  aturKamera(v === "checkin"); // Nyalakan kamera menu absensi checkin
+  aturKamera(v === "checkin");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
   for (const m in MENU) $("#v-" + m).classList.toggle("d-none", m !== v);
-  $("#judul").textContent = MENU[v].j; renderSemua();
+  $("#judul").textContent = MENU[v].j;
+  renderSemua();
 }
 
 /* ===== Data tabel per menu (dipakai tampilan, cetak, PDF, Excel) ===== */
 function dataA() {
-  const ids = idScope(), q = $("#aCari").value.toLowerCase(), t = $("#aTgl").value, s = $("#aStatus").value, dv = $("#aDivisi").value;
+  const ids = idScope();
+  const q = ($("#aCari")?.value || "").toLowerCase();
+  const t = $("#aTgl")?.value || "";
+  const s = $("#aStatus")?.value || "";
+  const dv = isAdmin() ? ($("#aDivisi")?.value || "") : "";
   return absensi.filter(a => ids.includes(a.kid)).map(a => ({ ...a, ...hitung(a) }))
     .filter(a => namaK(a.kid).toLowerCase().includes(q) && (!t || a.tanggal === t) && (!s || a.status === s) && (!dv || divisiK(a.kid) === dv))
     .sort((x, y) => y.tanggal.localeCompare(x.tanggal));
 }
 function dataP() {
   const s = $("#pStatus").value;
-  return pengajuan.filter(p => (me.role === "Admin" || p.kid === me.id) && (!s || p.status === s)).sort((a, b) => b.id - a.id);
+  return pengajuan.filter(p => (isAdmin() || p.kid === me.id) && (!s || p.status === s)).sort((a, b) => b.id - a.id);
 }
 function dataV() {
   const s = $("#vStatus").value;
-  return pengajuan.filter(p => (me.role === "Admin" || (divisiK(p.kid) === me.divisi && p.kid !== me.id)) && (!s || p.status === s)).sort((a, b) => b.id - a.id);
+  return pengajuan.filter(p => (isAdmin() || (divisiK(p.kid) === me.divisi && p.kid !== me.id)) && (!s || p.status === s)).sort((a, b) => b.id - a.id);
 }
 function dataM() {
   const q = $("#fmCari").value.toLowerCase(), dv = $("#fmDivisi").value, r = $("#fmRole").value;
@@ -247,6 +260,12 @@ const D = {
     const d = dataM();
     return { head: ["No", "Nama", "Divisi", "Jabatan", "Email", "Role", "Kuota Cuti"], badge: 5, ids: d.map(k => k.id),
              rows: d.map((k, i) => [i + 1, k.nama, k.divisi, k.jabatan, k.email, k.role, k.kuota]) };
+  },
+  branding() {
+    return { head: ["Pengaturan", "Nilai"], rows: [["Nama Perusahaan", brand.nama], ["Tagline", brand.sub], ["Warna Tema", brand.primary]] };
+  },
+  jamkerja() {
+    return { head: ["Pengaturan", "Nilai"], rows: [["Jam Masuk Standar", JAM_MASUK], ["Jam Pulang Standar", JAM_PULANG]] };
   }
 };
 function gambarTabel(v, aksi) { // render tabel generik; aksi(id) -> html tombol (opsional)
@@ -266,14 +285,16 @@ function renderSemua() {
   ["#aDivisi", "#rDivisi", "#fmDivisi"].forEach(s => { const cur = $(s).value;
     $(s).innerHTML = '<option value="">Semua divisi</option>' + dv.map(d => `<option ${d === cur ? "selected" : ""}>${esc(d)}</option>`).join(""); });
   $("#listDivisi").innerHTML = dv.map(d => `<option value="${esc(d)}">`).join("");
-  const opsiK = karyawan.map(k => `<option value="${k.id}">${esc(k.nama)}</option>`).join("");
+  const opsiK = karyawan.filter(k => k.role !== "Administrator").map(k => `<option value="${k.id}">${esc(k.nama)}</option>`).join("");
   ["#aKid", "#pKid"].forEach(s => { const cur = $(s).value; $(s).innerHTML = opsiK; if (cur) $(s).value = cur; });
-  renderDashboard(); renderAbsensi();
-  gambarTabel("pengajuan");
+  terapkanJamKerja();
+  if (boleh("dashboard")) renderDashboard();
+  if (boleh("absensi")) renderAbsensi();
+  if (boleh("pengajuan")) gambarTabel("pengajuan");
   if (boleh("approval")) gambarTabel("approval", id => { const p = pengajuan.find(x => x.id === id);
     if (!bolehApprove(p)) return "-";
     if (p.status === "Pending") return btn("putuskan", id + ",'Approved'", "Setujui", "success") + btn("putuskan", id + ",'Rejected'", "Tolak", "danger");
-    if (me.role !== "Admin") return "-";
+    if (!isAdmin()) return "-";
     return p.status === "Approved" ? btn("putuskan", id + ",'Rejected'", "Tolak (Override)", "danger") : btn("putuskan", id + ",'Approved'", "Setujui (Override)", "success"); });
   if (boleh("report")) gambarTabel("report");
   if (boleh("master")) gambarTabel("master", id => btn("editK", id, "Ubah") + btn("hapusK", id, "Hapus", "danger"));
@@ -288,21 +309,22 @@ function renderDashboard() {
   if (!$("#dTgl").value) $("#dTgl").value = [...new Set(absensi.map(a => a.tanggal))].sort().at(-1) || hariIni();
   const kartu = arr => `<div class="row g-3 mb-3">${arr.map(([t, n, c]) => `<div class="col-6 col-md-4 col-xl-2"><div class="kartu"><div class="small text-muted">${t}</div><div class="angka ${c}">${n}</div></div></div>`).join("")}</div>`;
   let h = "";
-  if (me.role !== "Admin") {
+  if (!isAdmin()) {
     const m = absensi.filter(a => a.kid === me.id).map(hitung), c = s => m.filter(x => x.status === s).length;
     h += `<h6>Performa Kehadiran Pribadi</h6>` + kartu([["Hadir Tepat Waktu", c("Tepat Waktu"), "hijau"], ["Terlambat", c("Terlambat"), "kuning"], ["Izin", c("Izin"), "biru"], ["Sakit", c("Sakit"), "biru"], ["Cuti", c("Cuti"), "biru"], ["Sisa Kuota Cuti", me.kuota, "hijau"]])
        + `<div class="panel mb-4"><h6>Keterlambatan Pribadi (menit)</h6>${chartHTML([me.id])}</div>`;
   }
   if (me.role !== "User") {
     const tgl = $("#dTgl").value, s = statHari(idScope(), tgl), pct = s.total ? Math.round(s.hadir / s.total * 100) : 0;
-    h += `<h6>${me.role === "Admin" ? "KPI Seluruh Perusahaan" : "KPI Tim Divisi " + esc(me.divisi)} <small class="text-muted">(${tgl})</small></h6>`
+    h += `<h6>${isAdmin() ? "KPI Seluruh Perusahaan" : "KPI Tim Divisi " + esc(me.divisi)} <small class="text-muted">(${tgl})</small></h6>`
       + kartu([["Total Karyawan", s.total, "biru"], [`Hadir (${pct}%)`, s.hadir, "hijau"], ["Belum Absen", s.belum, "merah"], ["Terlambat", s.telat, "kuning"], ["Izin/Sakit/Cuti", s.izin, "biru"], ["Alpa", s.alpa, "merah"]])
       + `<div class="row g-3 mb-3"><div class="col-lg-7"><div class="panel"><h6>Total Keterlambatan per Hari (menit)</h6>${chartHTML(idScope())}</div></div>
          <div class="col-lg-5"><div class="panel"><h6>Exception</h6><div class="row g-2">${[["Datang Terlambat", s.telat], ["Pulang Cepat", s.cepat], ["Menit Terlambat", s.menit]].map(([t, n]) => `<div class="col-4"><div class="kartu"><div class="small text-muted">${t}</div><div class="angka biru">${n}</div></div></div>`).join("")}</div></div></div></div>`;
-    if (me.role === "Admin") {
+    if (isAdmin()) {
       let rows = "";
-      for (const dv of [...new Set(karyawan.map(k => k.divisi))].sort()) {
-        const x = statHari(karyawan.filter(k => k.divisi === dv).map(k => k.id), tgl), p = n => (x.total ? Math.round(n / x.total * 100) : 0) + "%";
+      const aktifK = karyawan.filter(k => k.role !== "Administrator");
+      for (const dv of [...new Set(aktifK.map(k => k.divisi))].sort()) {
+        const x = statHari(aktifK.filter(k => k.divisi === dv).map(k => k.id), tgl), p = n => (x.total ? Math.round(n / x.total * 100) : 0) + "%";
         rows += `<tr><td>${esc(dv)}</td><td>${x.total}</td><td>${p(x.hadir)}</td><td>${p(x.telat)}</td><td>${p(x.izin)}</td><td>${p(x.alpa)}</td><td>${x.telat + x.cepat}</td></tr>`;
       }
       h += `<div class="panel"><h6>Persentase per Divisi</h6><div class="table-responsive"><table class="table"><thead><tr><th>Divisi</th><th>Karyawan</th><th>Hadir</th><th>Telat</th><th>Izin/Sakit/Cuti</th><th>Alpa</th><th>Exception</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
@@ -346,7 +368,7 @@ function renderAbsensi() {
     let tombol = "";
     if (a?.fotoMasuk) tombol += `<button class="btn btn-sm btn-outline-secondary" onclick="lihatFoto('${esc(a.fotoMasuk)}','Foto Masuk - ${esc(namaK(a.kid))}')">Foto In</button> `;
     if (a?.fotoPulang) tombol += `<button class="btn btn-sm btn-outline-secondary" onclick="lihatFoto('${esc(a.fotoPulang)}','Foto Pulang - ${esc(namaK(a.kid))}')">Foto Out</button> `;
-    if (me.role === "Admin") tombol += btn("editA", id, "Ubah") + btn("hapusA", id, "Hapus", "danger");
+    if (isAdmin()) tombol += btn("editA", id, "Ubah") + btn("hapusA", id, "Hapus", "danger");
     return tombol || "-";
   });
 }
@@ -425,7 +447,7 @@ function bukaA(a) {
   $("#aMasuk").value = a?.masuk || ""; $("#aPulang").value = a?.pulang || ""; $("#aErr").textContent = ""; previewA(); mA.show();
 }
 const editA = id => bukaA(absensi.find(a => a.id === id));
-function hapusA(id) { if (me.role === "Admin" && confirm("Hapus data absensi ini?")) { absensi = absensi.filter(a => a.id !== id); simpan(); renderSemua(); } }
+function hapusA(id) { if (isAdmin() && confirm("Hapus data absensi ini?")) { absensi = absensi.filter(a => a.id !== id); simpan(); renderSemua(); } }
 function validasiA(d) {
   if (!d.kid) return "Pilih karyawan.";
   if (!d.tanggal) return "Tanggal wajib diisi.";
@@ -437,7 +459,7 @@ function validasiA(d) {
   return "";
 }
 $("#aSimpan").onclick = () => {
-  if (me.role !== "Admin") return;
+  if (!isAdmin()) return;
   const id = Number($("#aId").value) || 0, hadir = $("#aKet").value === "Hadir";
   const d = { id, kid: Number($("#aKid").value), tanggal: $("#aTanggal").value, ket: $("#aKet").value, masuk: hadir ? $("#aMasuk").value : "", pulang: hadir ? $("#aPulang").value : "" };
   const err = validasiA(d); if (err) { $("#aErr").textContent = err; return; }
@@ -449,9 +471,9 @@ $("#aTambah").onclick = () => bukaA(null);
 /* ===== Pengajuan ketidakhadiran ===== */
 const mP = new bootstrap.Modal("#mPengajuan");
 function infoP() {
-  const k = karyawan.find(x => x.id === (me.role === "Admin" ? Number($("#pKid").value) : me.id)), m = $("#pMulai").value, s = $("#pSelesai").value;
+  const k = karyawan.find(x => x.id === (isAdmin() ? Number($("#pKid").value) : me.id)), m = $("#pMulai").value, s = $("#pSelesai").value;
   const h = m && s && s >= m ? daftarHari(m, s).length : 0;
-  $("#pInfo").textContent = `Hari kerja: ${h} | Sisa kuota cuti: ${k ? k.kuota : "-"} | ` + (me.role === "Admin" ? "Disimpan langsung berstatus Approved" : "Status awal: Pending");
+  $("#pInfo").textContent = `Hari kerja: ${h} | Sisa kuota cuti: ${k ? k.kuota : "-"} | ` + (isAdmin() ? "Disimpan langsung berstatus Approved" : "Status awal: Pending");
 }
 ["#pKid", "#pJenis", "#pMulai", "#pSelesai"].forEach(s => $(s).oninput = infoP);
 $("#pAjukan").onclick = () => {
@@ -474,7 +496,7 @@ function setStatus(p, status, oleh) { // approve/reject + dampaknya ke kuota & a
   p.status = status; p.oleh = oleh; return "";
 }
 $("#pSimpan").onclick = () => {
-  const admin = me.role === "Admin", kid = admin ? Number($("#pKid").value) : me.id, k = karyawan.find(x => x.id === kid);
+  const admin = isAdmin(), kid = admin ? Number($("#pKid").value) : me.id, k = karyawan.find(x => x.id === kid);
   const d = { id: nextId(pengajuan), kid, jenis: $("#pJenis").value, mulai: $("#pMulai").value, selesai: $("#pSelesai").value, alasan: $("#pAlasan").value.trim(), status: "Pending", oleh: "" };
   let err = "";
   if (!d.mulai || !d.selesai) err = "Tanggal mulai dan selesai wajib diisi.";
@@ -509,7 +531,7 @@ function bukaK(k) {
 }
 const editK = id => bukaK(karyawan.find(k => k.id === id));
 function hapusK(id) {
-  if (me.role !== "Admin") return;
+  if (!isAdmin()) return;
   if (id === me.id) return alert("Akun yang sedang dipakai tidak dapat dihapus.");
   if (!confirm("Hapus karyawan ini beserta data absensi dan pengajuannya?")) return;
   karyawan = karyawan.filter(k => k.id !== id); absensi = absensi.filter(a => a.kid !== id); pengajuan = pengajuan.filter(p => p.kid !== id);
@@ -528,7 +550,7 @@ function validasiK(d) {
   return "";
 }
 $("#kSimpan").onclick = () => {
-  if (me.role !== "Admin") return;
+  if (!isAdmin()) return;
   const id = Number($("#kId").value) || 0;
   const d = { id, nama: $("#kNama").value.trim(), divisi: $("#kDivisi").value.trim(), jabatan: $("#kJab").value.trim(), email: $("#kEmail").value.trim(),
               role: $("#kRole").value, kuota: Number($("#kKuota").value), password: $("#kPass").value };
@@ -541,7 +563,8 @@ $("#kTambah").onclick = () => bukaK(null);
 
 /* ===== Cetak, PDF, Excel (menu yang sedang aktif) ===== */
 const FILTER = { dashboard: [["Tanggal", "#dTgl"]], checkin:[], absensi: [["Tanggal", "#aTgl"], ["Status", "#aStatus"], ["Divisi", "#aDivisi"], ["Pencarian", "#aCari"]],
-  pengajuan: [["Status", "#pStatus"]], approval: [["Status", "#vStatus"]], report: [["Divisi", "#rDivisi"]], master: [["Divisi", "#fmDivisi"], ["Role", "#fmRole"], ["Pencarian", "#fmCari"]] };
+  pengajuan: [["Status", "#pStatus"]], approval: [["Status", "#vStatus"]], report: [["Divisi", "#rDivisi"]], master: [["Divisi", "#fmDivisi"], ["Role", "#fmRole"], ["Pencarian", "#fmCari"]],
+  jamkerja: [], branding: [] };
 const waktu = () => new Date().toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" });
 const infoFilter = v => [`Pengguna: ${me.nama} (${me.role})`, ...FILTER[v].filter(([, s]) => $(s).value).map(([l, s]) => l + ": " + $(s).value)];
 const dataMenu = v => ({ judul: "Laporan " + MENU[v].j, info: infoFilter(v), ...D[v]() });
@@ -568,5 +591,156 @@ $("#btnExcel").onclick = () => {
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, MENU[aktif].j.slice(0, 31));
   XLSX.writeFile(wb, namaFile(judul) + ".xlsx");
 };
+
+/* ===== Pengaturan Branding & Tema (Administrator) ===== */
+const BRAND_KEY = "hadirin_brand_v1";
+const DEFAULT_BRAND = {
+  nama: "Hadirin",
+  sub: "Smart Attendance System",
+  logo: "img/Logo-Hadirin.jpeg", 
+  primary: "#2563eb",
+  soft: "#eff6ff"
+};
+let brand = { ...DEFAULT_BRAND };
+
+function hexToSoft(hex) {
+  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, 0.1)`;
+}
+
+function terapkanBrand() {
+  document.documentElement.style.setProperty("--primary", brand.primary);
+  document.documentElement.style.setProperty("--primary-soft", brand.soft || hexToSoft(brand.primary));
+  document.title = `${brand.nama} - ${brand.sub}`;
+
+  if ($("#brandNameLogin")) $("#brandNameLogin").textContent = brand.nama;
+  if ($("#brandSubLogin")) $("#brandSubLogin").textContent = brand.sub;
+  if ($("#brandNameSidebar")) {
+    const el = $("#brandNameSidebar");
+    el.textContent = brand.nama;
+    const pjg = brand.nama.length;
+    el.style.fontSize = pjg > 28 ? "0.88rem" : pjg > 16 ? "1rem" : "1.25rem";
+  }
+
+  ["#brandLogoLogin", "#brandLogoSidebar", "#bLogoPreview"].forEach(s => {
+    const img = $(s);
+    if (!img) return;
+    if (brand.logo) { img.src = brand.logo; img.classList.remove("d-none"); }
+    else { img.src = ""; img.classList.add("d-none"); }
+  });
+  if ($("#bLogoEmpty")) $("#bLogoEmpty").classList.toggle("d-none", !!brand.logo);
+  if ($("#bNamaPreview")) $("#bNamaPreview").textContent = brand.nama;
+  if ($("#bSubPreview")) $("#bSubPreview").textContent = brand.sub;
+
+  if ($("#bNama")) $("#bNama").value = brand.nama;
+  if ($("#bSub")) $("#bSub").value = brand.sub;
+  if ($("#bWarna")) $("#bWarna").value = brand.primary;
+}
+
+function muatBrand() {
+  try {
+    const s = localStorage.getItem(BRAND_KEY);
+    if (s) brand = { ...DEFAULT_BRAND, ...JSON.parse(s) };
+    if (!brand.logo) brand.logo = DEFAULT_BRAND.logo;
+  } catch (e) {}
+  terapkanBrand();
+}
+
+document.querySelectorAll(".tema-preset").forEach(btn => {
+  btn.onclick = () => {
+    brand.primary = btn.dataset.p;
+    brand.soft = btn.dataset.s;
+    terapkanBrand();
+  };
+});
+
+if ($("#bWarna")) {
+  $("#bWarna").oninput = e => {
+    brand.primary = e.target.value;
+    brand.soft = hexToSoft(brand.primary);
+    terapkanBrand();
+  };
+}
+
+if ($("#bLogoFile")) {
+  $("#bLogoFile").onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 1024 * 1024) return alert("Ukuran logo maksimal 1 MB.");
+    const reader = new FileReader();
+    reader.onload = ev => { brand.logo = ev.target.result; terapkanBrand(); };
+    reader.readAsDataURL(file);
+  };
+}
+
+if ($("#bSimpan")) {
+  $("#bSimpan").onclick = () => {
+    brand.nama = $("#bNama").value.trim() || DEFAULT_BRAND.nama;
+    brand.sub = $("#bSub").value.trim() || DEFAULT_BRAND.sub;
+    try { localStorage.setItem(BRAND_KEY, JSON.stringify(brand)); } catch (e) {}
+    terapkanBrand();
+    notif("Pengaturan branding & tema berhasil disimpan.");
+  };
+}
+
+if ($("#bReset")) {
+  $("#bReset").onclick = () => {
+    if (!confirm("Kembalikan nama, logo, dan tema ke default Hadirin?")) return;
+    brand = { ...DEFAULT_BRAND };
+    try { localStorage.removeItem(BRAND_KEY); } catch (e) {}
+    if ($("#bLogoFile")) $("#bLogoFile").value = "";
+    terapkanBrand();
+    notif("Branding dikembalikan ke default Hadirin.");
+  };
+}
+
+muatBrand();
+
+/* ===== Pengaturan Jam Kerja (Admin HR) ===== */
+function terapkanJamKerja() {
+  if ($("#setJamMasuk")) $("#setJamMasuk").value = JAM_MASUK;
+  if ($("#setJamPulang")) $("#setJamPulang").value = JAM_PULANG;
+  if ($("#jkPreviewMasuk")) $("#jkPreviewMasuk").textContent = JAM_MASUK;
+  if ($("#jkPreviewPulang")) $("#jkPreviewPulang").textContent = JAM_PULANG;
+  if ($("#infoJamAktif")) $("#infoJamAktif").textContent = `${JAM_MASUK} - ${JAM_PULANG}`;
+}
+
+function muatJamKerja() {
+  try {
+    const j = JSON.parse(localStorage.getItem(JAM_KEY));
+    if (j?.masuk) JAM_MASUK = j.masuk;
+    if (j?.pulang) JAM_PULANG = j.pulang;
+  } catch (e) {}
+  terapkanJamKerja();
+}
+
+if ($("#btnSimpanJam")) {
+  $("#btnSimpanJam").onclick = () => {
+    const m = $("#setJamMasuk").value;
+    const p = $("#setJamPulang").value;
+    if (!m || !p) return alert("Jam masuk dan jam pulang wajib diisi.");
+    if (toMin(p) <= toMin(m)) return alert("Jam pulang harus lebih akhir dari jam masuk.");
+    JAM_MASUK = m;
+    JAM_PULANG = p;
+    try { localStorage.setItem(JAM_KEY, JSON.stringify({ masuk: m, pulang: p })); } catch (e) {}
+    terapkanJamKerja();
+    renderSemua();
+    notif(`Jam kerja seluruh divisi diperbarui (${m} - ${p}).`);
+  };
+}
+
+if ($("#btnResetJam")) {
+  $("#btnResetJam").onclick = () => {
+    if (!confirm("Kembalikan jam kerja ke default (08:00 - 17:00)?")) return;
+    JAM_MASUK = "08:00";
+    JAM_PULANG = "17:00";
+    try { localStorage.removeItem(JAM_KEY); } catch (e) {}
+    terapkanJamKerja();
+    renderSemua();
+    notif("Jam kerja dikembalikan ke default (08:00 - 17:00).");
+  };
+}
+
+muatJamKerja();
 
 muat();

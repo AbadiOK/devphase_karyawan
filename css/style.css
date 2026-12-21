@@ -669,3 +669,34 @@ input:focus, select:focus, textarea:focus {
   position: relative;
   z-index: 10;
 }
+
+/* ================= LOGO BRANDING ================= */
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.brand-logo-sm {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+#brandNameSidebar {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  max-width: 100%;
+  line-height: 1.25;
+  text-align: center;
+}
+
+#brandNameLogin {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}

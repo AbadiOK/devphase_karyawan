@@ -98,5 +98,15 @@
     "role": "Manager",
     "kuota": 12,
     "password": "123456"
+  },
+  {
+    "id": 11,
+    "nama": "Administrator",
+    "divisi": "IT",
+    "jabatan": "System Administrator",
+    "email": "superadmin@perusahaan.id",
+    "role": "Administrator",
+    "kuota": 12,
+    "password": "123456"
   }
 ]
